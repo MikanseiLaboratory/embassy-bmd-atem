@@ -16,6 +16,7 @@
 extern crate alloc;
 
 mod atoms;
+mod decode;
 mod error;
 mod writer;
 
@@ -25,5 +26,6 @@ pub use atoms::{
     encode_atom_do_ftb_cut, encode_atom_do_transition_auto, encode_atom_do_transition_cut,
     parse_atoms,
 };
+pub use decode::{SwitcherAtom, decode_atom, trim_ascii_name};
 pub use error::Error;
 pub use writer::{AtomWriter, atoms, is_valid_atom_blob, split_atoms};

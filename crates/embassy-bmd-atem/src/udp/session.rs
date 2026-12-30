@@ -175,6 +175,28 @@ impl AtemSession {
         self.next_sender_packet_id
     }
 
+    /// Whether a datagram carrying `pkt_session_id` belongs to this session.
+    ///
+    /// After the handshake the switcher uses the established `session_id`
+    /// (with the `0x8000` bit set). For a short time around the initial state
+    /// dump it may still send packets on the client-chosen
+    /// [`initial_session_id`](SessionState::initial_session_id); set
+    /// `allow_initial_sid` to accept those as well.
+    #[must_use]
+    pub fn accepts_session_id(&self, pkt_session_id: u16, allow_initial_sid: bool) -> bool {
+        pkt_session_id == self.state.session_id
+            || (allow_initial_sid && pkt_session_id == self.state.initial_session_id)
+    }
+
+    /// Whether `pkt` belongs to this session.
+    ///
+    /// Convenience wrapper around [`accepts_session_id`](Self::accepts_session_id)
+    /// that reads [`AtemPacket::session_id`].
+    #[must_use]
+    pub fn accepts_packet(&self, pkt: &AtemPacket, allow_initial_sid: bool) -> bool {
+        self.accepts_session_id(pkt.session_id, allow_initial_sid)
+    }
+
     /// Build a command packet carrying `atoms` and register it for
     /// retransmission, so the same [`AtomWriter`](bmd_atem_atom::AtomWriter)
     /// payload used with the USB transport can go out over BURP unchanged.
@@ -377,4 +399,40 @@ fn retransmit_increments_retry() {
     assert_eq!(s.ack_queue[0].retries, 2);
     let r3 = s.retransmits_due(500);
     assert!(r3.is_empty());
+}
+
+#[cfg(all(test, feature = "std"))]
+#[test]
+fn session_accepts_established_and_grace_initial_ids() {
+    let remote = SocketAddr::new(Ipv4Addr::new(10, 0, 0, 1).into(), 9910);
+    let s = AtemSession {
+        state: SessionState {
+            session_id: 0x8002,
+            initial_session_id: 0x2970,
+            switcher_packet_id_at_connect: 1,
+            remote,
+        },
+        config: SessionConfig::default(),
+        ack_queue: VecDeque::new(),
+        next_sender_packet_id: 1,
+    };
+
+    // The established session id is always accepted.
+    assert!(s.accepts_session_id(0x8002, false));
+    assert!(s.accepts_session_id(0x8002, true));
+    // The initial session id is accepted only inside the grace window.
+    assert!(!s.accepts_session_id(0x2970, false));
+    assert!(s.accepts_session_id(0x2970, true));
+    // Anything else is rejected in both modes.
+    assert!(!s.accepts_session_id(0x0002, true));
+    assert!(!s.accepts_session_id(0xffff, true));
+
+    let initial = AtemPacket::new(AtemPacketFlags::default(), 0x2970, 0, 0, 0);
+    let established = AtemPacket::new(AtemPacketFlags::default(), 0x8002, 0, 0, 0);
+    let foreign = AtemPacket::new(AtemPacketFlags::default(), 0x1234, 0, 0, 0);
+    assert!(!s.accepts_packet(&initial, false));
+    assert!(s.accepts_packet(&initial, true));
+    assert!(s.accepts_packet(&established, false));
+    assert!(s.accepts_packet(&established, true));
+    assert!(!s.accepts_packet(&foreign, true));
 }

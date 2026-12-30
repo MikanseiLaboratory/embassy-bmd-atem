@@ -26,10 +26,11 @@ pub mod udp;
 pub mod usb;
 
 pub use bmd_atem_atom::{
-    AtomIter, AtomWriter, FourCc, NextTransitionStyle, RawAtom, RawAtomSlice,
-    encode_atom_change_preview_input, encode_atom_change_program_input,
+    AtomIter, AtomWriter, FourCc, NextTransitionStyle, RawAtom, RawAtomSlice, SwitcherAtom,
+    decode_atom, encode_atom_change_preview_input, encode_atom_change_program_input,
     encode_atom_change_transition_next, encode_atom_do_ftb_auto, encode_atom_do_ftb_cut,
     encode_atom_do_transition_auto, encode_atom_do_transition_cut, is_valid_atom_blob, parse_atoms,
+    trim_ascii_name,
 };
 pub use error::Error;
 pub use link::{FrameContext, FramePlan, TransportKind, frame_command};

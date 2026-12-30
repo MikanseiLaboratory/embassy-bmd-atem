@@ -8,7 +8,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.85"
 license = "Apache-2.0"
@@ -19,8 +19,8 @@ repository = "https://github.com/MikanseiLaboratory/embassy-bmd-atem"
 readme = "README.md"
 
 [workspace.dependencies]
-bmd-atem-atom = { path = "crates/bmd-atem-atom", version = "0.1.2" }
-embassy-bmd-atem = { path = "crates/embassy-bmd-atem", version = "0.1.2" }
+bmd-atem-atom = { path = "crates/bmd-atem-atom", version = "0.1.3" }
+embassy-bmd-atem = { path = "crates/embassy-bmd-atem", version = "0.1.3" }
 embedded-io-async = { version = "0.7", default-features = false }
 defmt = { version = "1", default-features = false }
 nusb = { version = "0.2.9", features = ["tokio"] }
