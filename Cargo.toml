@@ -11,7 +11,7 @@ members = [
 version = "0.1.3"
 edition = "2024"
 rust-version = "1.85"
-license = "Apache-2.0"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/MikanseiLaboratory/embassy-bmd-atem"
 # One canonical README lives at the workspace root. Cargo copies it into each
 # package root when packaging, so every .crate ships a README.md that crates.io
