@@ -208,7 +208,7 @@ from a package.
 
 ## License
 
-Apache-2.0. Protocol facts were derived from the OpenSwitcher/pyatem
+MIT OR Apache-2.0. Protocol facts were derived from the OpenSwitcher/pyatem
 (LGPL-3.0) documentation and necromancer (Apache-2.0); no source code was
 copied — see
 [`NOTICE`](https://github.com/MikanseiLaboratory/embassy-bmd-atem/blob/main/NOTICE).
